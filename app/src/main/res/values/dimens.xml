@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 默认边距 -->
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+
+    <!-- 卡片边距 -->
+    <dimen name="card_margin">8dp</dimen>
+
+    <!-- 内边距 -->
+    <dimen name="padding_small">4dp</dimen>
+    <dimen name="padding_medium">8dp</dimen>
+    <dimen name="padding_large">16dp</dimen>
+
+    <!-- 圆角 -->
+    <dimen name="corner_radius">8dp</dimen>
+
+    <!-- 按钮高度 -->
+    <dimen name="button_height">48dp</dimen>
+</resources>

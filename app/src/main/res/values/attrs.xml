@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 可以添加自定义属性 -->
+    <declare-styleable name="CustomView">
+        <attr name="exampleAttribute" format="string" />
+    </declare-styleable>
+</resources>

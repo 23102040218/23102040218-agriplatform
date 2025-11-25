@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.AddProductActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/add_new_product"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/black"
+            android:layout_marginBottom="24dp" />
+
+        <ImageView
+            android:id="@+id/iv_product_image"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/placeholder_product"
+            android:contentDescription="@string/product_image"
+            android:importantForAccessibility="yes" />
+
+        <Button
+            android:id="@+id/btn_select_image"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/select_product_image"
+            android:layout_gravity="center"
+            android:layout_marginBottom="24dp"
+            android:minHeight="48dp"
+            android:minWidth="48dp" />
+
+        <EditText
+            android:id="@+id/et_product_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_name_hint"
+            android:inputType="textCapSentences|textAutoComplete|textAutoCorrect"
+            android:imeOptions="actionNext"
+            android:autofillHints="name"
+            android:textColor="@color/edittext_text"
+            android:textColorHint="@color/teal_700"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:minHeight="48dp"/>
+
+        <EditText
+            android:id="@+id/et_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/description_hint"
+            android:inputType="textMultiLine|textCapSentences|textAutoComplete|textAutoCorrect"
+            android:imeOptions="actionNext"
+            android:minLines="3"
+            android:autofillHints="description"
+            android:textColor="@color/edittext_text"
+            android:textColorHint="@color/teal_700"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:minHeight="120dp" />
+
+        <EditText
+            android:id="@+id/et_price"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/price_hint"
+            android:inputType="numberDecimal"
+            android:autofillHints="price"
+            android:textColor="@color/edittext_text"
+            android:textColorHint="@color/teal_700"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:minHeight="48dp" />
+
+        <EditText
+            android:id="@+id/et_stock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/stock_hint"
+            android:inputType="number"
+            android:autofillHints="quantity"
+            android:textColor="@color/edittext_text"
+            android:textColorHint="@color/teal_700"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:minHeight="48dp" />
+
+        <Spinner
+            android:id="@+id/sp_category"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="16dp"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:popupBackground="@color/white" />
+
+        <Spinner
+            android:id="@+id/sp_unit"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="16dp"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:popupBackground="@color/white" />
+
+        <EditText
+            android:id="@+id/et_harvest_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/harvest_date_hint"
+            android:inputType="date"
+            android:autofillHints="date"
+            android:textColor="@color/edittext_text"
+            android:textColorHint="@color/teal_700"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"
+            android:minHeight="48dp" />
+
+        <Button
+            android:id="@+id/btn_save_product"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/save_product"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#4CAF50"
+            android:textColor="@color/white"
+            android:minHeight="48dp" />
+
+    </LinearLayout>
+</ScrollView>
