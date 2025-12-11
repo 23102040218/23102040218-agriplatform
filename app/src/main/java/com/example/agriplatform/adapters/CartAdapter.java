@@ -22,6 +22,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
     private final List<CartItem> cartItems;
     private OnDeleteListener deleteListener;
     private OnItemClickListener itemClickListener;
+    private OnImageClickListener imageClickListener;
 
     // 删除监听接口
     public interface OnDeleteListener {
@@ -31,6 +32,11 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
     // 点击监听接口
     public interface OnItemClickListener {
         void onItemClick(int position);
+    }
+
+    // 图片点击监听接口
+    public interface OnImageClickListener {
+        void onImageClick(int position);
     }
 
     // 构造函数接收CartItem列表
@@ -44,6 +50,10 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
 
     public void setOnItemClickListener(OnItemClickListener listener) {
         this.itemClickListener = listener;
+    }
+
+    public void setOnImageClickListener(OnImageClickListener listener) {
+        this.imageClickListener = listener;
     }
 
     @NonNull
@@ -69,16 +79,15 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
         holder.tvProductQuantity.setText(holder.itemView.getContext()
                 .getString(R.string.quantity_format, cartItem.getQuantity()));
 
-        // 加载商品图片
-        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
-            Glide.with(holder.itemView.getContext())
-                    .load(product.getImageUrl())
-                    .placeholder(R.drawable.placeholder_product)
-                    .error(R.drawable.placeholder_product)
-                    .into(holder.ivProductImage);
-        } else {
-            holder.ivProductImage.setImageResource(R.drawable.placeholder_product);
-        }
+        // 加载商品图片 - 修改的核心部分
+        loadProductImage(product, holder);
+
+        // 图片点击事件（更换图片）
+        holder.ivProductImage.setOnClickListener(v -> {
+            if (imageClickListener != null) {
+                imageClickListener.onImageClick(position);
+            }
+        });
 
         // 删除按钮点击事件
         holder.btnDelete.setOnClickListener(v -> {
@@ -93,6 +102,97 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
                 itemClickListener.onItemClick(position);
             }
         });
+    }
+
+    /**
+     * 加载商品图片，优先使用本地assets图片
+     */
+    private void loadProductImage(Product product, CartViewHolder holder) {
+        if (product == null) {
+            holder.ivProductImage.setImageResource(R.drawable.placeholder_product);
+            return;
+        }
+
+        String localImageName = getLocalImageNameByProduct(product);
+
+        if (localImageName != null && !localImageName.isEmpty()) {
+            // 尝试加载assets中的本地图片
+            try {
+                String assetPath = "file:///android_asset/Pictures/" + localImageName;
+                Glide.with(holder.itemView.getContext())
+                        .load(assetPath)
+                        .placeholder(R.drawable.placeholder_product)
+                        .error(R.drawable.placeholder_product)
+                        .into(holder.ivProductImage);
+                return; // 加载成功，直接返回
+            } catch (Exception e) {
+                e.printStackTrace();
+                // 如果assets加载失败，继续尝试网络图片
+            }
+        }
+
+        // 如果没有本地图片或者加载失败，尝试加载网络图片
+        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(product.getImageUrl())
+                    .placeholder(R.drawable.placeholder_product)
+                    .error(R.drawable.placeholder_product)
+                    .into(holder.ivProductImage);
+        } else {
+            // 都没有，显示默认占位图
+            holder.ivProductImage.setImageResource(R.drawable.placeholder_product);
+        }
+    }
+
+    /**
+     * 根据商品名称获取本地图片文件名
+     * 这里的逻辑应该和ProductAdapter、ProductDetailActivity中保持一致
+     */
+    private String getLocalImageNameByProduct(Product product) {
+        if (product == null) {
+            return null;
+        }
+
+        String productName = product.getName().trim();
+
+        // 根据商品名称进行精确匹配
+        switch (productName) {
+            case "有机西红柿":
+                return "tomato_organic.png";
+
+            case "红富士苹果":
+                return "red_fuji_apple.png";
+
+            case "散养鸡蛋":
+                return "free_range_eggs.png";
+
+            case "东北大米":
+                return "northeast_rice.png";
+
+            case "干香菇":
+                return "dried_shiitake.png";
+
+            case "有机菠菜":
+                return "spinach_organic.png";
+
+            default:
+                // 如果没有匹配到，尝试根据关键词进行匹配
+                if (productName.contains("苹果")) {
+                    return "red_fuji_apple.png";
+                } else if (productName.contains("西红柿") || productName.contains("番茄")) {
+                    return "tomato_organic.png";
+                } else if (productName.contains("鸡蛋") || productName.contains("蛋")) {
+                    return "free_range_eggs.png";
+                } else if (productName.contains("大米") || productName.contains("米")) {
+                    return "northeast_rice.png";
+                } else if (productName.contains("香菇") || productName.contains("蘑菇")) {
+                    return "dried_shiitake.png";
+                } else if (productName.contains("菠菜") || productName.contains("青菜")) {
+                    return "spinach_organic.png";
+                } else {
+                    return null;
+                }
+        }
     }
 
     @Override

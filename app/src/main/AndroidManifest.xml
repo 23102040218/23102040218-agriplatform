@@ -60,7 +60,7 @@
         <!-- 高德地图 API Key -->
         <meta-data
             android:name="com.amap.api.v2.apikey"
-            android:value="YOUR_AMAP_API_KEY" />
+            android:value="f4550e7783d6110577b612722aa36b9a" />
 
         <activity
             android:name="com.example.agriplatform.auth.LoginActivity"

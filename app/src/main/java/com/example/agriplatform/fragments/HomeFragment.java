@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.SearchView;
 import android.widget.TextView;
 import android.content.Intent;
+import com.example.agriplatform.activities.SearchActivity;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -49,48 +50,7 @@ public class HomeFragment extends Fragment {
         db = new DatabaseHelper(requireContext());
 
         // 设置搜索功能
-        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                // 跳转到商品列表页面并传递搜索关键词
-                if (getActivity() != null && getActivity() instanceof MainActivity) {
-                    MainActivity mainActivity = (MainActivity) getActivity();
-                    ProductsFragment productsFragment = new ProductsFragment();
-                    Bundle args = new Bundle();
-                    if (getArguments() != null) {
-                        args.putInt("USER_ID", getArguments().getInt("USER_ID", -1));
-                        args.putString("USER_ROLE", getArguments().getString("USER_ROLE"));
-                    }
-                    args.putString("SEARCH_QUERY", query);
-                    productsFragment.setArguments(args);
-                    mainActivity.getSupportFragmentManager().beginTransaction()
-                            .replace(R.id.fragment_container, productsFragment)
-                            .commit();
-                    // 切换到商品标签页
-                    BottomNavigationView bottomNav = mainActivity.findViewById(R.id.bottom_navigation);
-                    if (bottomNav != null) {
-                        bottomNav.setSelectedItemId(R.id.nav_products);
-                    }
-                }
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                // 实时搜索 - 在推荐商品列表中显示搜索结果
-                if (newText.length() > 0) {
-                    List<Product> searchResults = db.searchProducts(newText);
-                    if (productAdapter != null) {
-                        productAdapter.updateData(searchResults);
-                    }
-                } else if (newText.isEmpty()) {
-                    if (productAdapter != null) {
-                        productAdapter.updateData(productList);
-                    }
-                }
-                return true;
-            }
-        });
+        setupSearchFunctionality(searchView);
 
         // 设置轮播图
         setupSlider(sliderView);
@@ -105,6 +65,42 @@ public class HomeFragment extends Fragment {
         tvNewsPreview.setOnClickListener(v -> startActivity(new Intent(getActivity(), NewsActivity.class)));
 
         return view;
+    }
+
+    private void setupSearchFunctionality(SearchView searchView) {
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                // 跳转到独立的搜索页面
+                if (getActivity() != null) {
+                    Intent intent = new Intent(getActivity(), SearchActivity.class);
+                    intent.putExtra("SEARCH_QUERY", query);
+                    if (getArguments() != null) {
+                        intent.putExtra("USER_ID", getArguments().getInt("USER_ID", -1));
+                        intent.putExtra("USER_ROLE", getArguments().getString("USER_ROLE"));
+                    }
+                    startActivity(intent);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                // 实时搜索 - 在推荐商品列表中显示搜索结果
+                if (!newText.isEmpty()) {
+                    List<Product> searchResults = db.searchProducts(newText);
+                    if (productAdapter != null) {
+                        productAdapter.updateData(searchResults);
+                    }
+                } else {
+                    // 当搜索文本为空时恢复原始列表
+                    if (productAdapter != null) {
+                        productAdapter.updateData(productList);
+                    }
+                }
+                return true;
+            }
+        });
     }
 
     private void setupSlider(SliderView sliderView) {
@@ -128,27 +124,28 @@ public class HomeFragment extends Fragment {
 
         // 设置RecyclerView
         rvCategories.setLayoutManager(new GridLayoutManager(requireContext(), 3));
-        CategoryAdapter categoryAdapter = new CategoryAdapter(categories, categoryIcons, new CategoryAdapter.OnCategoryClickListener() {
-            @Override
-            public void onCategoryClick(String category) {
-                // 分类点击处理
-                if (getActivity() instanceof MainActivity) {
-                    MainActivity mainActivity = (MainActivity) getActivity();
-                    ProductsFragment productsFragment = new ProductsFragment();
-                    Bundle args = new Bundle();
-                    if (getArguments() != null) {
-                        args.putInt("USER_ID", getArguments().getInt("USER_ID", -1));
-                    }
-                    args.putString("CATEGORY", category); // 传递分类参数
-                    productsFragment.setArguments(args);
-                    mainActivity.getSupportFragmentManager().beginTransaction()
-                            .replace(R.id.fragment_container, productsFragment)
-                            .commit();
-                    // 切换到商品标签页
-                    BottomNavigationView bottomNav = mainActivity.findViewById(R.id.bottom_navigation);
-                    if (bottomNav != null) {
-                        bottomNav.setSelectedItemId(R.id.nav_products);
-                    }
+        CategoryAdapter categoryAdapter = new CategoryAdapter(categories, categoryIcons, category -> {
+            // 分类点击处理
+            if (getActivity() instanceof MainActivity) {
+                MainActivity mainActivity = (MainActivity) getActivity();
+                ProductsFragment productsFragment = new ProductsFragment();
+                Bundle args = new Bundle();
+                if (getArguments() != null) {
+                    args.putInt("USER_ID", getArguments().getInt("USER_ID", -1));
+                    args.putString("USER_ROLE", getArguments().getString("USER_ROLE"));
+                }
+                args.putString("CATEGORY", category); // 传递分类参数
+                productsFragment.setArguments(args);
+                
+                // 加载带分类参数的Fragment
+                mainActivity.getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, productsFragment)
+                        .commit();
+                
+                // 切换到商品标签页
+                BottomNavigationView bottomNav = mainActivity.findViewById(R.id.bottom_navigation);
+                if (bottomNav != null) {
+                    bottomNav.setSelectedItemId(R.id.nav_products);
                 }
             }
         });

@@ -29,7 +29,7 @@ public class ProductDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_detail);
-        
+
         // 启用返回按钮
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -95,15 +95,99 @@ public class ProductDetailActivity extends AppCompatActivity {
                 tvMerchantName.setText("商户: " + merchant.getName());
             }
 
-            // 加载产品图片
-            if (currentProduct.getImageUrl() != null && !currentProduct.getImageUrl().isEmpty()) {
+            // 加载产品图片 - 修改的核心部分
+            loadProductImage();
+        }
+    }
+
+    /**
+     * 加载商品图片，优先使用本地assets图片
+     */
+    private void loadProductImage() {
+        if (currentProduct == null) {
+            ivProductImage.setImageResource(R.drawable.placeholder_product);
+            return;
+        }
+
+        String localImageName = getLocalImageNameByProduct(currentProduct);
+
+        if (localImageName != null && !localImageName.isEmpty()) {
+            // 尝试加载assets中的本地图片
+            try {
+                String assetPath = "file:///android_asset/Pictures/" + localImageName;
                 Glide.with(this)
-                        .load(currentProduct.getImageUrl())
+                        .load(assetPath)
                         .placeholder(R.drawable.placeholder_product)
+                        .error(R.drawable.placeholder_product)
                         .into(ivProductImage);
-            } else {
-                ivProductImage.setImageResource(R.drawable.placeholder_product);
+                return; // 加载成功，直接返回
+            } catch (Exception e) {
+                e.printStackTrace();
+                // 如果assets加载失败，继续尝试网络图片
             }
+        }
+
+        // 如果没有本地图片或者加载失败，尝试加载网络图片
+        if (currentProduct.getImageUrl() != null && !currentProduct.getImageUrl().isEmpty()) {
+            Glide.with(this)
+                    .load(currentProduct.getImageUrl())
+                    .placeholder(R.drawable.placeholder_product)
+                    .error(R.drawable.placeholder_product)
+                    .into(ivProductImage);
+        } else {
+            // 都没有，显示默认占位图
+            ivProductImage.setImageResource(R.drawable.placeholder_product);
+        }
+    }
+
+    /**
+     * 根据商品名称获取本地图片文件名
+     * 这里的逻辑应该和ProductAdapter中的保持一致
+     */
+    private String getLocalImageNameByProduct(Product product) {
+        if (product == null) {
+            return null;
+        }
+
+        String productName = product.getName().trim();
+
+        // 根据商品名称进行精确匹配
+        switch (productName) {
+            case "有机西红柿":
+                return "tomato_organic.png";
+
+            case "红富士苹果":
+                return "red_fuji_apple.png";
+
+            case "散养鸡蛋":
+                return "free_range_eggs.png";
+
+            case "东北大米":
+                return "northeast_rice.png";
+
+            case "干香菇":
+                return "dried_shiitake.png";
+
+            case "有机菠菜":
+                return "spinach_organic.png";
+
+            default:
+                // 如果没有匹配到，尝试根据关键词进行匹配
+                if (productName.contains("苹果")) {
+                    return "red_fuji_apple.png";
+                } else if (productName.contains("西红柿") || productName.contains("番茄")) {
+                    return "tomato_organic.png";
+                } else if (productName.contains("鸡蛋") || productName.contains("蛋")) {
+                    return "free_range_eggs.png";
+                } else if (productName.contains("大米") || productName.contains("米")) {
+                    return "northeast_rice.png";
+                } else if (productName.contains("香菇") || productName.contains("蘑菇")) {
+                    return "dried_shiitake.png";
+                } else if (productName.contains("菠菜") || productName.contains("青菜")) {
+                    return "spinach_organic.png";
+                } else {
+                    return null;
+                }
         }
     }
 
@@ -127,5 +211,4 @@ public class ProductDetailActivity extends AppCompatActivity {
         intent.putExtra("USER_ID", userId);
         startActivity(intent);
     }
-
 }
